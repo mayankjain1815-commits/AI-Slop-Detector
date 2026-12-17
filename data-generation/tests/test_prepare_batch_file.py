@@ -54,3 +54,23 @@ def test_prepare_batch_file_is_idempotent(tmp_path, split_file_count):
     }
 
     assert second == first
+
+
+def test_prepare_batch_file_max_lines_zero_writes_no_records(tmp_path):
+    utils = _load_utils()
+
+    input_path = tmp_path / "input.jsonl"
+    input_path.write_text('{"text": "alpha"}\n{"text": "beta"}\n', encoding="utf-8")
+    output_path = str(tmp_path / "requests.jsonl")
+
+    used_outputs = utils.prepare_batch_file(
+        str(input_path),
+        output_path,
+        lambda: "system",
+        lambda datum: datum["text"],
+        "test-model",
+        max_lines=0,
+    )
+
+    assert used_outputs == set()
+    assert not (tmp_path / "requests.jsonl").exists()

@@ -57,7 +57,7 @@ def prepare_batch_file(
     started_outputs = set()
     with open(input_path, "r", encoding="utf-8") as fin:
         for idx, line in enumerate(fin):
-            if max_lines and idx + 1 > max_lines:
+            if max_lines is not None and idx + 1 > max_lines:
                 break
 
             datum: dict[str, Any] = json.loads(line)
